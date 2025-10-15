@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extrack – Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { primary: '#facc15' },
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-yellow-400 rounded-md grid place-items-center text-white font-extrabold text-lg">$</div>
+          <div>
+            <div class="text-xl font-bold">Extrack</div>
+            <div class="text-xs text-gray-500 -mt-0.5">Expense Tracker – Manage smarter</div>
+          </div>
+        </div>
+        <nav class="flex items-center gap-6 text-sm font-medium">
+          <button id="navDashboard" class="px-2 py-1 border-b-2 border-transparent hover:border-yellow-400">Dashboard</button>
+          <button id="navCalculator" class="px-2 py-1 border-b-2 border-transparent hover:border-yellow-400">Calculator</button>
+          <button id="navAbout" class="hidden sm:inline px-2 py-1 border-b-2 border-transparent hover:border-yellow-400">About</button>
+          <button id="navContact" class="hidden sm:inline px-2 py-1 border-b-2 border-transparent hover:border-yellow-400">Contact</button>
+          <button id="navTerms" class="hidden sm:inline px-2 py-1 border-b-2 border-transparent hover:border-yellow-400">Terms</button>
+          <span class="h-5 w-px bg-gray-200 hidden sm:inline"></span>
+          <button id="navLogout" class="px-3 py-1.5 rounded-md bg-gray-900 text-white hover:bg-gray-800">Logout</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    <!-- Login View -->
+    <section id="loginView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="max-w-md mx-auto">
+        <div class="bg-white shadow-lg rounded-xl p-8">
+          <h1 class="text-2xl font-bold">Welcome to Extrack</h1>
+          <p class="text-gray-600 mt-1">Secure login to manage your expenses</p>
+
+          <!-- Tabs (visual only) -->
+          <div class="mt-6 flex items-center gap-4 text-sm">
+            <div class="px-3 py-1 rounded-full bg-gray-900 text-white">Login</div>
+            <div class="px-3 py-1 rounded-full bg-gray-200 text-gray-500">Register</div>
+          </div>
+
+          <!-- Form -->
+          <div class="mt-6 space-y-4">
+            <div>
+              <label class="block text-sm font-medium">Username</label>
+              <input id="loginUsername" type="text" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" placeholder="Demo" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium">Password</label>
+              <input id="loginPassword" type="password" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" placeholder="Demo123" />
+            </div>
+
+            <div class="bg-yellow-100 border border-yellow-200 text-yellow-800 text-sm rounded-md p-3">
+              <div class="font-semibold">Login rules</div>
+              <ul class="list-disc list-inside mt-1">
+                <li>Username must start with a capital letter</li>
+                <li>Password format: Username + Numbers</li>
+              </ul>
+            </div>
+
+            <button id="loginBtn" class="w-full mt-2 bg-gray-900 text-white rounded-md py-2 hover:bg-gray-800">Login</button>
+            <p id="loginError" class="text-red-600 text-sm hidden">Invalid credentials. Try Demo / Demo123.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Main -->
+        <div class="lg:col-span-2 space-y-6">
+          <div>
+            <h2 class="text-xl font-semibold">Dashboard</h2>
+            <p class="text-gray-600">Track your spending and view totals.</p>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl shadow p-5">
+              <div class="text-sm text-gray-500">Total Spent</div>
+              <div id="totalSpentValue" class="text-2xl font-bold mt-1">$0.00</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-5">
+              <div class="text-sm text-gray-500">Remaining Budget</div>
+              <div id="remainingBudgetValue" class="text-2xl font-bold mt-1">$15,000.00</div>
+            </div>
+          </div>
+
+          <!-- Add Expense -->
+          <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="font-semibold">Add Expense</h3>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium">Title</label>
+                <input id="expenseTitle" type="text" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" placeholder="e.g., Groceries" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Amount</label>
+                <input id="expenseAmount" type="number" step="0.01" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" placeholder="0.00" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Category</label>
+                <select id="expenseCategory" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400">
+                  <option>General</option>
+                  <option>Food</option>
+                  <option>Transport</option>
+                  <option>Housing</option>
+                  <option>Shopping</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Currency</label>
+                <select id="expenseCurrency" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400">
+                  <option value="USD">$ USD</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-4 flex items-center gap-3">
+              <button id="addExpenseBtn" class="bg-gray-900 text-white rounded-md px-4 py-2 hover:bg-gray-800">Add Expense</button>
+              <button id="clearAllBtn" class="bg-gray-100 text-gray-800 rounded-md px-4 py-2 hover:bg-gray-200">Clear All</button>
+              <span id="expenseError" class="text-red-600 text-sm hidden">Please provide a title and a valid amount.</span>
+            </div>
+          </div>
+
+          <!-- Expenses Table -->
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <div class="p-4 border-b border-gray-100">
+              <h3 class="font-semibold">Expenses</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Currency</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTbody" class="bg-white divide-y divide-gray-200">
+                  <!-- Rows injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <div class="space-y-6">
+          <!-- Quick Chat -->
+          <div class="bg-white rounded-xl shadow p-5 flex flex-col h-[420px]">
+            <div class="font-semibold">Quick Chat (AI-like)</div>
+            <div id="chatMessages" class="mt-3 flex-1 overflow-y-auto space-y-3 pr-1">
+              <!-- Messages will appear here -->
+            </div>
+            <div class="mt-3 flex gap-2">
+              <input id="chatInput" type="text" placeholder="Ask something..." class="flex-1 rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" />
+              <button id="chatSendBtn" class="px-3 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800">Send</button>
+            </div>
+          </div>
+
+          <!-- Quick Calculator -->
+          <div class="bg-white rounded-xl shadow p-5">
+            <div class="font-semibold">Quick Calculator</div>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium">Value A</label>
+                <input id="qcA" type="number" step="any" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Value B</label>
+                <input id="qcB" type="number" step="any" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Operation</label>
+                <select id="qcOp" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400">
+                  <option value="add">Add</option>
+                  <option value="sub">Subtract</option>
+                  <option value="mul">Multiply</option>
+                  <option value="div">Divide</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button id="qcBtn" class="w-full bg-gray-900 text-white rounded-md py-2 hover:bg-gray-800">Calculate</button>
+              </div>
+            </div>
+            <div id="qcResult" class="mt-3 text-sm text-gray-700">Result: 0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advanced Calculator View -->
+    <section id="calculatorView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-xl shadow p-6">
+        <h2 class="text-xl font-semibold">Advanced Calculator</h2>
+
+        <!-- Basic Calculator -->
+        <div class="mt-4">
+          <h3 class="font-semibold">Basic Calculator</h3>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium">Number 1</label>
+              <input id="basicNum1" type="number" step="any" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium">Number 2</label>
+              <input id="basicNum2" type="number" step="any" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium">Operation</label>
+              <select id="basicOp" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400">
+                <option value="add">Add</option>
+                <option value="sub">Subtract</option>
+                <option value="mul">Multiply</option>
+                <option value="div">Divide</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="basicComputeBtn" class="w-full bg-gray-900 text-white rounded-md py-2 hover:bg-gray-800">Compute</button>
+            </div>
+          </div>
+          <div id="basicAnswer" class="mt-3 text-sm text-gray-700">Answer: —</div>
+        </div>
+
+        <!-- Currency Converter -->
+        <div class="mt-6">
+          <h3 class="font-semibold">Currency Converter</h3>
+          <p class="text-sm text-gray-600">Convert your result between currencies using demo rates</p>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-sm font-medium">From</label>
+              <select id="convFrom" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="CAD">CAD</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium">To</label>
+              <select id="convTo" class="mt-1 w-full rounded-md border-gray-300 focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="CAD">CAD</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="convertBtn" class="w-full bg-gray-900 text-white rounded-md py-2 hover:bg-gray-800">Convert</button>
+            </div>
+          </div>
+          <div id="convertedOutput" class="mt-3 text-sm text-gray-700">Converted: —</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-8 py-6 text-center text-sm text-gray-600">
+    © Extrack – Manage smarter • Theme: Yellow • Symbol: $
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
