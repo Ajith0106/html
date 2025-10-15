@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extrack – Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-gray-100 text-gray-900 font-sans">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-gray-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-md bg-yellow-400 flex items-center justify-center shadow">
+            <span class="text-white font-bold">$</span>
+          </div>
+          <div class="leading-tight">
+            <div class="font-extrabold text-lg">Extrack</div>
+            <div class="text-xs text-gray-500">Expense Tracker – Manage smarter.</div>
+          </div>
+        </div>
+        <nav class="flex items-center gap-5 text-sm">
+          <button data-link="dashboard" class="nav-link text-gray-600 hover:text-gray-900">Dashboard</button>
+          <button data-link="calculator" class="nav-link text-gray-600 hover:text-gray-900">Calculator</button>
+          <button data-link="about" class="nav-link text-gray-600 hover:text-gray-900">About</button>
+          <button data-link="contact" class="nav-link text-gray-600 hover:text-gray-900">Contact</button>
+          <button data-link="terms" class="nav-link text-gray-600 hover:text-gray-900">Terms</button>
+          <button id="logoutBtn" class="text-gray-600 hover:text-gray-900">Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+      <!-- Login View -->
+      <section id="view-login" class="min-h-[70vh] flex items-center justify-center">
+        <div class="w-full max-w-md">
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h1 class="text-2xl font-bold">Welcome to Extrack</h1>
+            <p class="text-gray-600 mt-1">Secure login to manage your expenses</p>
+
+            <!-- Tabs -->
+            <div class="mt-5 flex border-b border-gray-200">
+              <button class="px-4 py-2 -mb-px border-b-2 border-gray-900 font-semibold">Login</button>
+              <button class="px-4 py-2 -mb-px border-b-2 border-transparent text-gray-500">Register</button>
+            </div>
+
+            <form id="loginForm" class="mt-5 space-y-4">
+              <div>
+                <label class="block text-sm font-medium">Username</label>
+                <input id="loginUsername" type="text" class="mt-1 w-full rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Demo" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium">Password</label>
+                <input id="loginPassword" type="password" class="mt-1 w-full rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Demo123" />
+              </div>
+
+              <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 text-sm text-yellow-800 rounded-r">
+                <div class="font-semibold mb-1">Login rules</div>
+                <ul class="list-disc list-inside space-y-1">
+                  <li>Username must start with a capital letter</li>
+                  <li>Password format: Username + Numbers</li>
+                </ul>
+              </div>
+
+              <button type="submit" class="w-full bg-gray-900 text-white rounded-md py-2.5 hover:bg-black transition">Login</button>
+              <p id="loginError" class="text-sm text-red-600 hidden">Invalid credentials. Try Demo / Demo123.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard View -->
+      <section id="view-dashboard" class="hidden">
+        <div class="mb-6">
+          <h2 class="text-xl font-bold">Dashboard</h2>
+          <p class="text-gray-600">Track your spending and view totals.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left column -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Summary cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div class="text-sm text-gray-500">Total Spent</div>
+                <div id="totalSpent" class="mt-2 text-2xl font-bold">$0.00</div>
+              </div>
+              <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div class="text-sm text-gray-500">Remaining Budget</div>
+                <div id="remainingBudget" class="mt-2 text-2xl font-bold">$15,000.00</div>
+              </div>
+            </div>
+
+            <!-- Add Expense -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+              <h3 class="font-semibold">Add Expense</h3>
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium">Title</label>
+                  <input id="expenseTitle" type="text" class="mt-1 w-full rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="e.g. Groceries" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium">Amount</label>
+                  <input id="expenseAmount" type="number" step="0.01" class="mt-1 w-full rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="0.00" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium">Category</label>
+                  <input id="expenseCategory" type="text" class="mt-1 w-full rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="e.g. Food" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium">Currency</label>
+                  <select id="expenseCurrency" class="mt-1 w-full rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400">
+                    <option value="USD">$ USD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mt-4 flex gap-3">
+                <button id="addExpenseBtn" class="bg-gray-900 text-white rounded-md px-4 py-2 hover:bg-black">Add Expense</button>
+                <button id="clearAllBtn" class="bg-gray-100 text-gray-800 rounded-md px-4 py-2 hover:bg-gray-200">Clear All</button>
+              </div>
+              <p id="expenseError" class="text-sm text-red-600 mt-2 hidden">Please enter a valid title and amount.</p>
+            </div>
+
+            <!-- Expenses Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold">Expenses</h3>
+                <span id="expenseCount" class="text-sm text-gray-500">0 items</span>
+              </div>
+              <div class="mt-4 overflow-x-auto">
+                <table class="min-w-full text-sm">
+                  <thead>
+                    <tr class="text-left text-gray-500">
+                      <th class="py-2 pr-4">Title</th>
+                      <th class="py-2 pr-4">Category</th>
+                      <th class="py-2 pr-4">Amount</th>
+                      <th class="py-2 pr-4">Currency</th>
+                      <th class="py-2 pr-4">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expensesTbody" class="divide-y divide-gray-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column -->
+          <div class="space-y-6">
+            <!-- Quick Chat -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+              <h3 class="font-semibold">Quick Chat <span class="text-gray-400 text-sm">(AI-like)</span></h3>
+              <div id="chatBox" class="mt-4 h-56 overflow-y-auto rounded-md border border-gray-200 p-3 space-y-3 bg-gray-50">
+                <div class="flex items-start gap-2">
+                  <div class="w-6 h-6 rounded-full bg-yellow-400 text-white flex items-center justify-center text-xs font-bold">E</div>
+                  <div class="bg-white border border-gray-200 rounded-md px-3 py-2 shadow-sm text-sm">
+                    Hi! I’m Exbot. Ask me anything about your expenses.
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 flex gap-2">
+                <input id="chatInput" type="text" class="flex-1 rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Type your question..." />
+                <button id="chatSendBtn" class="bg-gray-900 text-white rounded-md px-4 py-2 hover:bg-black">Send</button>
+              </div>
+            </div>
+
+            <!-- Quick Calculator -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+              <h3 class="font-semibold">Quick Calculator</h3>
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="quickA" type="number" step="any" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Value A" />
+                <input id="quickB" type="number" step="any" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Value B" />
+                <select id="quickOp" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400">
+                  <option value="add">Add</option>
+                  <option value="sub">Subtract</option>
+                  <option value="mul">Multiply</option>
+                  <option value="div">Divide</option>
+                </select>
+                <button id="quickCalcBtn" class="bg-gray-900 text-white rounded-md px-4 py-2 hover:bg-black">Calculate</button>
+              </div>
+              <div id="quickResult" class="mt-3 text-sm text-gray-700">Result: 0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advanced Calculator View -->
+      <section id="view-calculator" class="hidden min-h-[70vh] flex items-start justify-center">
+        <div class="w-full max-w-3xl grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Basic Calculator -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h3 class="font-semibold">Basic Calculator</h3>
+            <div class="mt-4 grid grid-cols-1 gap-3">
+              <input id="calcNum1" type="number" step="any" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Number 1" />
+              <input id="calcNum2" type="number" step="any" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400" placeholder="Number 2" />
+              <select id="calcOp" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400">
+                <option value="add">Add</option>
+                <option value="sub">Subtract</option>
+                <option value="mul">Multiply</option>
+                <option value="div">Divide</option>
+              </select>
+              <button id="computeBtn" class="bg-gray-900 text-white rounded-md px-4 py-2 hover:bg-black">Compute</button>
+            </div>
+            <div id="calcAnswer" class="mt-3 text-sm text-gray-700">Answer: —</div>
+          </div>
+
+          <!-- Currency Converter -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h3 class="font-semibold">Currency Converter</h3>
+            <p class="text-sm text-gray-600 mt-1">Convert your result between currencies using demo rates</p>
+            <div class="mt-4 grid grid-cols-1 gap-3">
+              <div class="grid grid-cols-2 gap-3">
+                <select id="convFrom" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400">
+                  <option>USD</option>
+                  <option>EUR</option>
+                  <option>CAD</option>
+                </select>
+                <select id="convTo" class="rounded-md border-gray-300 focus:border-yellow-400 focus:ring-yellow-400">
+                  <option>EUR</option>
+                  <option>USD</option>
+                  <option>CAD</option>
+                </select>
+              </div>
+              <button id="convertBtn" class="bg-gray-900 text-white rounded-md px-4 py-2 hover:bg-black">Convert</button>
+            </div>
+            <div id="convResult" class="mt-3 text-sm text-gray-700">Converted: —</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="view-about" class="hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-w-3xl mx-auto">
+          <h3 class="font-semibold">About</h3>
+          <p class="mt-2 text-gray-700">Extrack is a simple, beginner-friendly expense tracker demo app.</p>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="view-contact" class="hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-w-3xl mx-auto">
+          <h3 class="font-semibold">Contact</h3>
+          <p class="mt-2 text-gray-700">Questions? Say hi to Exbot in the Quick Chat!</p>
+        </div>
+      </section>
+
+      <!-- Terms -->
+      <section id="view-terms" class="hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-w-3xl mx-auto">
+          <h3 class="font-semibold">Terms</h3>
+          <p class="mt-2 text-gray-700">This is a demo. Data resets on server restart.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 bg-white">
+      <div class="max-w-6xl mx-auto px-4 py-6 text-center text-sm text-gray-600">
+        © Extrack – Manage smarter • Theme: Yellow • Symbol: $
+      </div>
+    </footer>
+
+    <script src="/app.js" defer></script>
+  </body>
+  </html>
+
